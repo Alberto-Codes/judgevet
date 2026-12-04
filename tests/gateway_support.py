@@ -2,7 +2,7 @@
 
 import json
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -24,7 +24,7 @@ class GatewayPeer:
 
 
 @contextmanager
-def gateway_peer() -> Iterator[GatewayPeer]:
+def gateway_peer() -> Generator[GatewayPeer]:
     """Serve synthetic JSON or text without contacting any upstream service."""
     peer = GatewayPeer()
 

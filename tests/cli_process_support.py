@@ -18,7 +18,7 @@ import json
 import os
 import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -67,7 +67,7 @@ class Peer:
 
 
 @contextmanager
-def serve(status: int, payload: dict[str, Any]) -> Iterator[Peer]:
+def serve(status: int, payload: dict[str, Any]) -> Generator[Peer]:
     """Serve a fixed answer and retain every request until cleanup.
 
     Args:

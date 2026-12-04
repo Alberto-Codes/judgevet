@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tarfile
 import zipfile
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -282,7 +282,7 @@ def test_ignored_selection_fails_oracle(monkeypatch: pytest.MonkeyPatch) -> None
     @contextmanager
     def ignore_selection(
         *, port: object = None, factory: object = None
-    ) -> Iterator[SystemOnePort]:
+    ) -> Generator[SystemOnePort]:
         yield provider_fixture.RecordingProvider("default")
 
     monkeypatch.setattr(consumer_checks, "provider_scope", ignore_selection)

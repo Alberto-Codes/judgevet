@@ -1,6 +1,6 @@
 """Verify judgevet-mcp names the failed stage and exception type, never its text."""
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 
 import pytest
@@ -71,7 +71,7 @@ def test_provider_acquisition(
     """Name provider acquisition when an application factory cannot supply one."""
 
     @contextmanager
-    def unavailable() -> Iterator[FakeSystemOnePort]:
+    def unavailable() -> Generator[FakeSystemOnePort]:
         raise ProviderUnavailableError(CANARY)
         yield FakeSystemOnePort()
 
@@ -155,7 +155,7 @@ def test_selected_shutdown(
     """Name shutdown when the provider factory's exit fails after clean serving."""
 
     @contextmanager
-    def failing_exit() -> Iterator[FakeSystemOnePort]:
+    def failing_exit() -> Generator[FakeSystemOnePort]:
         yield FakeSystemOnePort()
         raise RuntimeError(CANARY)
 
@@ -184,7 +184,7 @@ def failing_teardown(error: type[Exception]) -> ProviderFactory:
     """
 
     @contextmanager
-    def factory() -> Iterator[SystemOnePort]:
+    def factory() -> Generator[SystemOnePort]:
         """Yield a fake provider, then fail on exit.
 
         Yields:

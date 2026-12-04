@@ -2,7 +2,7 @@
 
 import asyncio
 import threading
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from typing import Any
 
@@ -141,7 +141,7 @@ def test_entrypoint_selection_and_thread_affinity(
     monkeypatch.setenv("JEV_API__TIMEOUT_SECONDS", "invalid-hosted-value")
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         lifecycle.append(("enter", threading.get_ident()))
         try:
             yield provider
@@ -178,7 +178,7 @@ def test_unavailable_factory_never_falls_back(monkeypatch: pytest.MonkeyPatch) -
     events: list[str] = []
 
     @contextmanager
-    def unavailable() -> Iterator[RecordingProvider]:
+    def unavailable() -> Generator[RecordingProvider]:
         events.append("setup")
         try:
             raise ProviderUnavailableError("fixture unavailable")
@@ -206,7 +206,7 @@ def test_owned_entrypoint_drains_before_cleanup(
     events: list[str] = []
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         events.append("enter")
         try:
             yield provider
@@ -250,7 +250,7 @@ def test_canceled_acquisition_unwinds_on_worker(
     provider = RecordingProvider()
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         lifecycle.append(("enter", threading.get_ident()))
         started.set()
         if not release.wait(5):

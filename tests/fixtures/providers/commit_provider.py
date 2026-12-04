@@ -5,7 +5,7 @@ the wrapper nor `shadow_judge.py` expects. Its message carries a canary
 string, so a test can prove the wrapper never prints or logs the message.
 """
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 from judgevet.testing import FakeSystemOnePort
@@ -14,7 +14,7 @@ CANARY = "sk-commit-canary-313-do-not-log"
 
 
 @contextmanager
-def dividing() -> Iterator[FakeSystemOnePort]:
+def dividing() -> Generator[FakeSystemOnePort]:
     """Yield a port whose every call raises `ZeroDivisionError`.
 
     Yields:

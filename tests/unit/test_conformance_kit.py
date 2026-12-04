@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import sys
-from collections.abc import AsyncIterator, Iterator, Mapping
+from collections.abc import AsyncGenerator, Generator, Mapping
 from contextlib import asynccontextmanager, nullcontext
 from dataclasses import replace
 from textwrap import dedent, indent
@@ -71,7 +71,7 @@ class TestApplicationFixtureConformance(BaseProviderConformance):
     """The application-owned provider fixture passes every rule in process."""
 
     @pytest.fixture
-    def provider_factory(self) -> Iterator[ProviderFactory]:
+    def provider_factory(self) -> Generator[ProviderFactory]:
         """Own a recording provider per scope, then clear its events."""
         yield lambda: owned("conformance-owned")
         drain()
@@ -82,13 +82,13 @@ class TestApplicationFixtureConformance(BaseProviderConformance):
         return FakeSystemOnePort(answers=VALID_ANSWERS)
 
     @pytest.fixture
-    def failing_port(self) -> Iterator[RecordingProvider]:
+    def failing_port(self) -> Generator[RecordingProvider]:
         """Raise a transport failure from every judgment."""
         yield RecordingProvider("conformance-failing", fail=True)
         drain()
 
     @pytest.fixture
-    def media_port(self) -> Iterator[RecordingProvider]:
+    def media_port(self) -> Generator[RecordingProvider]:
         """Declare PNG and JPEG support only."""
         yield _KitRecordingProvider("conformance-media")
         drain()
@@ -943,7 +943,7 @@ def test_async_body_rule_fails_when_the_scope_swallows_the_error(
     @asynccontextmanager
     async def swallowing_scope(
         *, factory: AsyncProviderFactory
-    ) -> AsyncIterator[AsyncSystemOnePort]:
+    ) -> AsyncGenerator[AsyncSystemOnePort]:
         """Run the real scope, then drop the body exception."""
         try:
             async with real_scope(factory=factory) as port:

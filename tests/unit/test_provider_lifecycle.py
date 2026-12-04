@@ -1,6 +1,6 @@
 """Acceptance for explicit borrowed and factory-owned provider lifetimes."""
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from typing import Any
 
@@ -80,7 +80,7 @@ def test_factory_context_closes_once(failure: bool) -> None:
     entered = []
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         entered.append(True)
         try:
             yield provider
@@ -107,7 +107,7 @@ def test_factory_rolls_back_failed_setup() -> None:
     provider = RecordingProvider()
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         try:
             raise ProviderUnavailableError("install the application provider extra")
             yield provider
@@ -128,7 +128,7 @@ def test_conflicting_selection_rejects_before_entry() -> None:
     provider = RecordingProvider()
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         pytest.fail("conflicting selection entered factory")
         yield provider
 
@@ -151,7 +151,7 @@ def test_invalid_yielded_provider_still_unwinds(
     monkeypatch.setattr(provider, "system_one", None)
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         try:
             yield provider
         finally:
@@ -168,7 +168,7 @@ def test_interruption_unwinds_owned_scope() -> None:
     provider = RecordingProvider()
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         try:
             yield provider
         finally:
@@ -196,7 +196,7 @@ def test_factory_cannot_suppress_body_failure() -> None:
     observed = []
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         try:
             yield provider
         except RuntimeError as exc:

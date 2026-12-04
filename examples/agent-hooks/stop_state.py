@@ -61,7 +61,7 @@ import contextlib
 import json
 import os
 import sys
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from pathlib import Path
 from types import TracebackType
 from typing import Any, TextIO
@@ -110,7 +110,7 @@ def read_hook(stdin: TextIO) -> dict[str, Any]:
     return hook
 
 
-def records(path: Path) -> Iterator[Mapping[str, Any]]:
+def records(path: Path) -> Generator[Mapping[str, Any]]:
     """Yield the JSON object records of a JSON Lines transcript.
 
     Lines that are not JSON objects are skipped.

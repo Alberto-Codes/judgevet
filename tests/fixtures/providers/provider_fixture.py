@@ -12,7 +12,7 @@ this module installs no guard.
 
 import json
 import os
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
@@ -405,7 +405,7 @@ class TextOnlyProvider:
 
 
 @contextmanager
-def owned(name: str, *, fail: bool = False) -> Iterator[RecordingProvider]:
+def owned(name: str, *, fail: bool = False) -> Generator[RecordingProvider]:
     """Acquire and close one provider the application owns.
 
     Args:
@@ -424,7 +424,7 @@ def owned(name: str, *, fail: bool = False) -> Iterator[RecordingProvider]:
 
 
 @contextmanager
-def failing_setup(name: str) -> Iterator[RecordingProvider]:
+def failing_setup(name: str) -> Generator[RecordingProvider]:
     """Roll back a partial acquisition and report the provider unavailable.
 
     Args:
@@ -443,7 +443,7 @@ def failing_setup(name: str) -> Iterator[RecordingProvider]:
 
 
 @contextmanager
-def invalid_port(name: str) -> Iterator[Any]:
+def invalid_port(name: str) -> Generator[Any]:
     """Yield an object without a judgment method and record cleanup.
 
     Args:

@@ -5,7 +5,7 @@ scripted Noul answers for the three pre-screen questions. None of them
 performs inference or network access.
 """
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 from judgevet import NoulAnswer
@@ -16,7 +16,7 @@ CALLS: list[Call] = []
 
 
 @contextmanager
-def confident() -> Iterator[FakeSystemOnePort]:
+def confident() -> Generator[FakeSystemOnePort]:
     """Yield a port that answers every pre-screen question with 0.9.
 
     Yields:
@@ -31,7 +31,7 @@ def confident() -> Iterator[FakeSystemOnePort]:
 
 
 @contextmanager
-def doubtful() -> Iterator[FakeSystemOnePort]:
+def doubtful() -> Generator[FakeSystemOnePort]:
     """Yield a port that doubts the new test would fail without the change.
 
     Yields:

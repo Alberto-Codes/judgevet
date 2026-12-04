@@ -23,7 +23,7 @@ See Also:
     - [judgevet.domain.audit.JudgmentRecord][]: The record each call writes.
 """
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -158,7 +158,7 @@ def _write(
 @contextmanager
 def call_event(
     model: str, questions: Mapping[str, Any], audit: AuditSink | None = None
-) -> Iterator[CallEvent]:
+) -> Generator[CallEvent]:
     """Write the audit record, then emit filtered terminal metadata when configured.
 
     Args:

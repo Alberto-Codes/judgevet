@@ -9,7 +9,7 @@ import json
 import os
 import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.metadata import version
 from importlib.util import find_spec
@@ -47,7 +47,7 @@ pytestmark = [
 
 
 @pytest.fixture
-def api_server() -> Iterator[tuple[str, list[dict[str, Any]]]]:
+def api_server() -> Generator[tuple[str, list[dict[str, Any]]]]:
     """Serve deterministic answers and retain the production HTTP requests."""
     requests: list[dict[str, Any]] = []
 

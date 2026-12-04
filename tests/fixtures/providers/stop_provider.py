@@ -6,7 +6,7 @@ that `STOP_STATE_FILE` names, so the test can read what the judge sent.
 """
 
 import os
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -17,7 +17,7 @@ STATE_FILE_ENV = "STOP_STATE_FILE"
 
 
 @contextmanager
-def recording() -> Iterator[FakeSystemOnePort]:
+def recording() -> Generator[FakeSystemOnePort]:
     """Yield a fake port and write each state it received to a file.
 
     Yields:

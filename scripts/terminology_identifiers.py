@@ -10,7 +10,7 @@ See Also:
 """
 
 import ast
-from collections.abc import Iterator
+from collections.abc import Generator
 
 from scripts.terminology_rules import Rule
 
@@ -20,7 +20,7 @@ ANSWER_TYPES = {"Answer", "NoulAnswer", "ChoiceAnswer", "ScoreAnswer"}
 
 def local_annotations(
     node: ast.AST, in_function: bool = False
-) -> Iterator[ast.AnnAssign]:
+) -> Generator[ast.AnnAssign]:
     """Select annotated locals, excluding module and class attributes.
 
     Args:
