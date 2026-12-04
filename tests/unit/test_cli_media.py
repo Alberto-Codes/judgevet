@@ -1,7 +1,7 @@
 """Exercise explicit image manifests through public CLI applications offline."""
 
 import json
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -170,7 +170,7 @@ def test_owned_media_policy_cleanup(
     entered: list[bool] = []
 
     @contextmanager
-    def factory() -> Iterator[MediaProvider]:
+    def factory() -> Generator[MediaProvider]:
         entered.append(True)
         try:
             yield provider
@@ -226,7 +226,7 @@ def test_bad_manifest_precedes_factory(tmp_path: Path, defect: str) -> None:
         manifest.write_text(json.dumps(data))
 
     @contextmanager
-    def forbidden() -> Iterator[MediaProvider]:
+    def forbidden() -> Generator[MediaProvider]:
         pytest.fail("invalid local manifest acquired provider")
         yield MediaProvider()
 
@@ -360,7 +360,7 @@ def test_strict_manifest_shapes_before_acquisition(
     manifest.write_bytes(payload)
 
     @contextmanager
-    def forbidden() -> Iterator[MediaProvider]:
+    def forbidden() -> Generator[MediaProvider]:
         pytest.fail("malformed manifest acquired provider")
         yield MediaProvider()
 
@@ -412,7 +412,7 @@ def test_image_bounds_before_acquisition(tmp_path: Path, defect: str) -> None:
     manifest.write_text(json.dumps(data))
 
     @contextmanager
-    def forbidden() -> Iterator[MediaProvider]:
+    def forbidden() -> Generator[MediaProvider]:
         pytest.fail("invalid images acquired provider")
         yield MediaProvider()
 
@@ -457,7 +457,7 @@ def test_missing_required_evidence_has_a_distinct_diagnostic(
     args, manifest = invocation(tmp_path, policy=policy)
 
     @contextmanager
-    def forbidden() -> Iterator[MediaProvider]:
+    def forbidden() -> Generator[MediaProvider]:
         pytest.fail("invalid local evidence acquired a provider")
         yield MediaProvider()
 

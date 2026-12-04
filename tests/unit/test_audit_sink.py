@@ -4,7 +4,7 @@ import asyncio
 import dataclasses
 import io
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from datetime import UTC, timedelta
 from types import MappingProxyType
 
@@ -223,7 +223,7 @@ def test_record_is_frozen() -> None:
 
 
 @pytest.fixture
-def stream() -> Iterator[io.StringIO]:
+def stream() -> Generator[io.StringIO]:
     """Install the real JSON processor chain and restore the caller's setup."""
     previous = structlog.get_config()
     was_configured = structlog.is_configured()

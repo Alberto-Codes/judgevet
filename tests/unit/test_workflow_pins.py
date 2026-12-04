@@ -6,7 +6,7 @@ https://docs.github.com/en/actions/security-for-github-actions/security-guides/s
 """
 
 import re
-from collections.abc import Iterator
+from collections.abc import Generator
 from pathlib import Path
 
 import pytest
@@ -33,7 +33,7 @@ def action_files() -> list[Path]:
     )
 
 
-def parsed_uses(node: object) -> Iterator[str]:
+def parsed_uses(node: object) -> Generator[str]:
     """Yield every `uses:` value in a parsed workflow, at any depth.
 
     Args:

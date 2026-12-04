@@ -1,7 +1,7 @@
 """Prove opt-in fields stay separate from diagnostics and direct defaults."""
 
 import asyncio
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import ExitStack
 from types import MappingProxyType
 
@@ -23,7 +23,7 @@ from tests.gateway_support import gateway_peer, observed_headers
 
 
 @pytest.fixture(autouse=True)
-def reset_logging() -> Iterator[None]:
+def reset_logging() -> Generator[None]:
     """Release diagnostic sinks before captured streams close."""
     configured = structlog.is_configured()
     previous = structlog.get_config()

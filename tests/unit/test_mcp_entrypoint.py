@@ -1,7 +1,7 @@
 """Verify MCP composition owns cleanup and keeps failure diagnostics safe."""
 
 import asyncio
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncGenerator, Mapping
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -112,7 +112,7 @@ def test_serving_failure_closes(
         return FailingServer()
 
     @asynccontextmanager
-    async def streams() -> AsyncIterator[tuple[object, object]]:
+    async def streams() -> AsyncGenerator[tuple[object, object]]:
         events.append("stdio")
         if stage == "stdio":
             raise OSError("canary-stdio")

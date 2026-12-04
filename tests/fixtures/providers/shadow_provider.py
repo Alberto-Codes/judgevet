@@ -8,7 +8,7 @@ never logs it.
 
 import os
 import time
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from typing import Any
 
@@ -22,7 +22,7 @@ CALLS: list[Any] = []
 
 
 @contextmanager
-def answering() -> Iterator[FakeSystemOnePort]:
+def answering() -> Generator[FakeSystemOnePort]:
     """Yield a fake port with one scripted answer and record its calls.
 
     Yields:
@@ -67,7 +67,7 @@ class SlowPort:
 
 
 @contextmanager
-def slow() -> Iterator[SlowPort]:
+def slow() -> Generator[SlowPort]:
     """Yield a port slower than the runner timeout.
 
     Yields:
@@ -77,7 +77,7 @@ def slow() -> Iterator[SlowPort]:
 
 
 @contextmanager
-def failing() -> Iterator[FakeSystemOnePort]:
+def failing() -> Generator[FakeSystemOnePort]:
     """Yield a port whose every call raises an error that names the credential.
 
     Yields:
@@ -88,7 +88,7 @@ def failing() -> Iterator[FakeSystemOnePort]:
 
 
 @contextmanager
-def broken() -> Iterator[FakeSystemOnePort]:
+def broken() -> Generator[FakeSystemOnePort]:
     """Yield a port whose every call raises an unexpected error type.
 
     Yields:
@@ -99,7 +99,7 @@ def broken() -> Iterator[FakeSystemOnePort]:
 
 
 @contextmanager
-def exiting() -> Iterator[FakeSystemOnePort]:
+def exiting() -> Generator[FakeSystemOnePort]:
     """Yield a port whose every call exits with the blocking status 2.
 
     Yields:
@@ -109,7 +109,7 @@ def exiting() -> Iterator[FakeSystemOnePort]:
 
 
 @contextmanager
-def confused() -> Iterator[FakeSystemOnePort]:
+def confused() -> Generator[FakeSystemOnePort]:
     """Yield a port whose every call raises an ``AttributeError`` mid-judgment.
 
     Yields:

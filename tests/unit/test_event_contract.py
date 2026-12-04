@@ -3,7 +3,7 @@
 import io
 import json
 import logging
-from collections.abc import Iterator
+from collections.abc import Generator
 
 import httpx2
 import pytest
@@ -29,7 +29,7 @@ HTTP_FIELDS = {
 
 
 @pytest.fixture
-def stream() -> Iterator[io.StringIO]:
+def stream() -> Generator[io.StringIO]:
     """Install the real JSON processor chain and restore the caller's setup."""
     previous = structlog.get_config()
     was_configured = structlog.is_configured()

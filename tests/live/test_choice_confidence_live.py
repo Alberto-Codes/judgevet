@@ -33,7 +33,7 @@ See Also:
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
+from collections.abc import Generator
 
 import pytest
 
@@ -68,7 +68,7 @@ CRITERIA_BY_COUNT: dict[int, dict[str, str]] = {
 
 
 @pytest.fixture
-def live_adapter() -> Iterator[HTTPSystemOneAdapter]:
+def live_adapter() -> Generator[HTTPSystemOneAdapter]:
     """Yield one live adapter and close it after the test.
 
     Yields:

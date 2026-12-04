@@ -25,7 +25,7 @@ See Also:
 """
 
 import os
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import AbstractAsyncContextManager, AbstractContextManager
 
 import anyio
@@ -162,7 +162,7 @@ class TestOllamaSyncConformance(BaseProviderConformance):
         return build
 
     @pytest.fixture
-    def failing_port(self) -> Iterator[HTTPSystemOneAdapter]:
+    def failing_port(self) -> Generator[HTTPSystemOneAdapter]:
         """Supply an adapter whose every call fails to connect.
 
         Yields:
@@ -217,7 +217,7 @@ class TestOllamaAsyncConformance(BaseAsyncProviderConformance):
         return build
 
     @pytest.fixture
-    def failing_port(self) -> Iterator[AsyncHTTPSystemOneAdapter]:
+    def failing_port(self) -> Generator[AsyncHTTPSystemOneAdapter]:
         """Supply an async adapter whose every call fails to connect.
 
         Yields:

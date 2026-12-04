@@ -89,7 +89,7 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from collections.abc import Iterator
+from collections.abc import Generator
 from pathlib import Path
 from typing import Any
 
@@ -191,7 +191,7 @@ def _scrub_object(value: object, secret: str) -> object:
 
 
 @pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_makereport(item: Any, call: Any) -> Iterator[None]:
+def pytest_runtest_makereport(item: Any, call: Any) -> Generator[None]:
     """Scrub the API key from test reports before pytest renders them.
 
     This hookwrapper runs after the test report is created but before it is
@@ -280,7 +280,7 @@ def _instant_retry_backoff(
 
 
 @pytest.fixture(scope="session", autouse=True)
-def _session_uv_cache(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
+def _session_uv_cache(tmp_path_factory: pytest.TempPathFactory) -> Generator[Path]:
     """Give the run one private uv cache that every xdist worker shares.
 
     Under xdist each worker's base temporary directory is
@@ -312,7 +312,7 @@ def _session_uv_cache(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path
 
 
 @pytest.fixture(scope="session", autouse=True)
-def _run_pre_commit_homes(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
+def _run_pre_commit_homes(tmp_path_factory: pytest.TempPathFactory) -> Generator[Path]:
     """Name the run directory that holds every per-test pre-commit home.
 
     Args:

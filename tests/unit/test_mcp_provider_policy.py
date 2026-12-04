@@ -4,7 +4,7 @@ import asyncio
 import copy
 import json
 import sys
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 import pytest
@@ -162,7 +162,7 @@ def test_owned_policy_cleanup(fail: bool) -> None:
     provider = RecordingProvider(fail=fail)
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         try:
             yield provider
         finally:

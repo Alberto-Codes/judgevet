@@ -17,7 +17,7 @@ See Also:
 """
 
 import re
-from collections.abc import Iterator
+from collections.abc import Generator
 from pathlib import Path
 
 import pytest
@@ -28,7 +28,7 @@ DOCS = ROOT / "docs"
 LINK_TARGET = re.compile(r"\]\(([^)#\s]+\.md)(?:#[^)]*)?\)")
 
 
-def _walk_nav(node: object) -> Iterator[str]:
+def _walk_nav(node: object) -> Generator[str]:
     """Yield every page path in a nested mkdocs nav structure.
 
     Args:

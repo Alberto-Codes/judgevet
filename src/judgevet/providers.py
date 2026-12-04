@@ -20,7 +20,7 @@ See Also:
     - [judgevet.domain.provider_errors][]: Neutral provider error classes.
 """
 
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncGenerator, Generator
 from contextlib import (
     AbstractAsyncContextManager,
     AbstractContextManager,
@@ -159,7 +159,7 @@ def _validate_port(port: SystemOnePort | AsyncSystemOnePort) -> None:
 @contextmanager
 def provider_scope(
     *, port: SystemOnePort | None = None, factory: ProviderFactory | None = None
-) -> Iterator[SystemOnePort]:
+) -> Generator[SystemOnePort]:
     """Borrow a port or enter an application's owning provider context.
 
     Selection and validation occur on entry. Borrowed resources remain open.
@@ -206,7 +206,7 @@ async def async_provider_scope(
     *,
     port: AsyncSystemOnePort | None = None,
     factory: AsyncProviderFactory | None = None,
-) -> AsyncIterator[AsyncSystemOnePort]:
+) -> AsyncGenerator[AsyncSystemOnePort]:
     """Borrow an async port or enter an application's owning async context.
 
     This scope keeps every `provider_scope` guarantee for an asynchronous port.

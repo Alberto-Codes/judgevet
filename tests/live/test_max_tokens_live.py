@@ -51,7 +51,7 @@ See Also:
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
+from collections.abc import Generator
 from typing import Any
 
 import pytest
@@ -259,7 +259,7 @@ def _send_near_32k(adapter: HTTPSystemOneAdapter, characters: int) -> dict[str, 
 
 
 @pytest.fixture
-def live_adapter() -> Iterator[HTTPSystemOneAdapter]:
+def live_adapter() -> Generator[HTTPSystemOneAdapter]:
     """Yield a live adapter with a long timeout and no retries.
 
     Yields:

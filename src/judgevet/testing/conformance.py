@@ -67,7 +67,7 @@ See Also:
     - [judgevet.policy][]: The evaluator that accepts typed answers
 """
 
-from collections.abc import Iterator
+from collections.abc import Generator
 
 try:
     import pytest
@@ -275,7 +275,7 @@ class BaseProviderConformance:
     @pytest.fixture
     def provider_port(
         self, provider_factory: ProviderFactory
-    ) -> Iterator[SystemOnePort]:
+    ) -> Generator[SystemOnePort]:
         """Enter one scope of the provider's factory.
 
         Args:

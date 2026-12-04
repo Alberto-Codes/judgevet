@@ -4,7 +4,7 @@ import json
 import ssl
 import subprocess
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -56,7 +56,7 @@ def make_certificate(directory: Path) -> tuple[Path, Path]:
 @contextmanager
 def serve_network(
     certificate: Path | None = None, key: Path | None = None
-) -> Iterator[NetworkPeer]:
+) -> Generator[NetworkPeer]:
     """Serve TLS judgments or reject recorded HTTP proxy CONNECT requests."""
     peer = NetworkPeer()
 

@@ -78,7 +78,7 @@ Note:
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from functools import partial
 from importlib import import_module
@@ -264,7 +264,7 @@ def create_mcp_server(
 @asynccontextmanager
 async def _lifespan(
     dispatch: ProviderDispatch, server: Any
-) -> AsyncIterator[dict[str, Any]]:
+) -> AsyncGenerator[dict[str, Any]]:
     """Own the worker for the SDK session without closing a borrowed provider.
 
     Args:

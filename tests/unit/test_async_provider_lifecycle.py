@@ -5,7 +5,7 @@
 Source: https://github.com/Alberto-Codes/judgevet/issues/251#issuecomment-5923867707.
 """
 
-from collections.abc import AsyncIterator, Callable, Mapping
+from collections.abc import AsyncGenerator, Callable, Mapping
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from typing import Any
 
@@ -52,7 +52,7 @@ def owning(
     """Build a factory whose context enters once and closes the provider."""
 
     @asynccontextmanager
-    async def factory() -> AsyncIterator[AsyncRecordingProvider]:
+    async def factory() -> AsyncGenerator[AsyncRecordingProvider]:
         entered.append(True)
         try:
             yield provider
@@ -122,7 +122,7 @@ def test_async_factory_cannot_suppress_body_failure() -> None:
     observed: list[BaseException] = []
 
     @asynccontextmanager
-    async def factory() -> AsyncIterator[AsyncRecordingProvider]:
+    async def factory() -> AsyncGenerator[AsyncRecordingProvider]:
         try:
             yield provider
         except RuntimeError as exc:
@@ -159,7 +159,7 @@ def test_async_factory_rolls_back_failed_setup() -> None:
     provider = AsyncRecordingProvider()
 
     @asynccontextmanager
-    async def factory() -> AsyncIterator[AsyncRecordingProvider]:
+    async def factory() -> AsyncGenerator[AsyncRecordingProvider]:
         try:
             raise ProviderUnavailableError("install the application provider extra")
             yield provider
@@ -181,7 +181,7 @@ def test_conflicting_async_selection_rejects_before_entry() -> None:
     provider = AsyncRecordingProvider()
 
     @asynccontextmanager
-    async def factory() -> AsyncIterator[AsyncRecordingProvider]:
+    async def factory() -> AsyncGenerator[AsyncRecordingProvider]:
         pytest.fail("conflicting selection entered factory")
         yield provider
 
@@ -230,7 +230,7 @@ def test_invalid_yielded_async_port_still_unwinds(
     exits: list[BaseException] = []
 
     @asynccontextmanager
-    async def factory() -> AsyncIterator[AsyncRecordingProvider]:
+    async def factory() -> AsyncGenerator[AsyncRecordingProvider]:
         try:
             yield provider
         except BaseException as exc:

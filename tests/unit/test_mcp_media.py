@@ -5,7 +5,7 @@ import base64
 import json
 import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 import pytest
@@ -188,7 +188,7 @@ def test_media_work_drains_cancellation_off_loop() -> None:
     lifecycle: list[int] = []
 
     @contextmanager
-    def factory() -> Iterator[BlockingProvider]:
+    def factory() -> Generator[BlockingProvider]:
         lifecycle.append(threading.get_ident())
         try:
             yield provider

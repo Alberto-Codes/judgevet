@@ -20,7 +20,7 @@ See Also:
 """
 
 import re
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any
@@ -49,7 +49,7 @@ _EVENT_FIELDS = {
 
 
 @contextmanager
-def bind_request_id(request_id: str | None) -> Iterator[None]:
+def bind_request_id(request_id: str | None) -> Generator[None]:
     """Bind a non-sensitive caller identifier until this scope exits.
 
     None temporarily clears correlation. Nested scopes restore the outer value.

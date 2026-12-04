@@ -1,7 +1,7 @@
 """Exercise application provider selection through actual CLI commands."""
 
 import json
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -165,7 +165,7 @@ def test_owned_policy_outcomes_close_once(
     provider = RecordingProvider(noul=noul, fail=fail)
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         try:
             yield provider
         finally:
@@ -190,7 +190,7 @@ def test_unavailable_factory_never_falls_back(tmp_path: Path) -> None:
     """An unavailable explicit selection is a handled command failure."""
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         raise ProviderUnavailableError("install application provider support")
         yield RecordingProvider()
 
@@ -259,7 +259,7 @@ def test_invalid_inputs_precede_factory_acquisition(
     acquired = []
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         acquired.append(True)
         yield RecordingProvider()
 
@@ -277,7 +277,7 @@ def test_conflicting_selections_rejected_without_acquisition() -> None:
     acquired = []
 
     @contextmanager
-    def factory() -> Iterator[RecordingProvider]:
+    def factory() -> Generator[RecordingProvider]:
         acquired.append(True)
         yield RecordingProvider()
 
