@@ -3,6 +3,13 @@
 Maintained by [release-please](https://github.com/googleapis/release-please)
 from conventional commit messages. Do not edit entries by hand.
 
+## [0.23.1](https://github.com/Alberto-Codes/judgevet/compare/v0.23.0...v0.23.1) (2026-12-04)
+
+
+### Fixes
+
+* **cli:** cap typer below 0.28.1 and refresh locked dependencies ([#366](https://github.com/Alberto-Codes/judgevet/issues/366)) ([3a80e0d](https://github.com/Alberto-Codes/judgevet/commit/3a80e0da2b125e22f9317aba2e608699bcbdc0fb))
+
 ## [0.23.0](https://github.com/Alberto-Codes/judgevet/compare/v0.22.0...v0.23.0) (2026-10-25)
 
 
