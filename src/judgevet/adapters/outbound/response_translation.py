@@ -111,9 +111,9 @@ def _extract_error_detail(detail: Any) -> str:
 def _read_error_detail(content: bytes, message: str) -> tuple[str, str]:
     """Read the error message and the wire error type from an error body.
 
-    Jev bodies carry `detail`. When `detail` is absent, a non-empty string
-    `error` field is appended instead, because Ollama's `/v1/systemone`
-    returns errors as `{"error": "<string>"}`.
+    Jev's `detail` takes precedence over Ollama's `error` field. When
+    `detail` is missing or null, append `error` only if it is a non-empty
+    string. Ollama's `/v1/systemone` returns `{"error": "<string>"}`.
     Source: https://docs.ollama.com/api/systemone.
 
     Args:
@@ -135,9 +135,10 @@ def _read_error_detail(content: bytes, message: str) -> tuple[str, str]:
         extracted = _extract_error_detail(detail)
         if extracted:
             error_message = f"{message}; {extracted}"
-    elif isinstance(body, dict) and isinstance(body.get("error"), str):
-        if body["error"]:
-            error_message = f"{message}; {body['error']}"
+    elif (
+        isinstance(body, dict) and isinstance(body.get("error"), str) and body["error"]
+    ):
+        error_message = f"{message}; {body['error']}"
     if isinstance(detail, dict) and isinstance(detail.get("error_type"), str):
         error_type = detail["error_type"]
     return error_message, error_type
