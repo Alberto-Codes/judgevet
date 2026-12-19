@@ -3,6 +3,25 @@
 Maintained by [release-please](https://github.com/googleapis/release-please)
 from conventional commit messages. Do not edit entries by hand.
 
+## [0.24.0](https://github.com/Alberto-Codes/judgevet/compare/v0.23.1...v0.24.0) (2026-12-19)
+
+
+### Features
+
+* **api:** check optional question limits before provider calls ([#399](https://github.com/Alberto-Codes/judgevet/issues/399)) ([83488d3](https://github.com/Alberto-Codes/judgevet/commit/83488d3938706e05020fc6089792372f8e0fd727)), references [#255](https://github.com/Alberto-Codes/judgevet/issues/255)
+
+
+### Fixes
+
+* **api:** explain known vLLM refusals without echoing request data ([#398](https://github.com/Alberto-Codes/judgevet/issues/398)) ([3f424de](https://github.com/Alberto-Codes/judgevet/commit/3f424de6d91985c0ec3542a53f3c5530c182bc40)), references [#393](https://github.com/Alberto-Codes/judgevet/issues/393)
+
+
+### Documentation
+
+* **api:** record Nemotron client and request boundary observations ([#402](https://github.com/Alberto-Codes/judgevet/issues/402)) ([1ca4830](https://github.com/Alberto-Codes/judgevet/commit/1ca4830721b95ca1e0f438013c78dc7de93e89f2)), references [#374](https://github.com/Alberto-Codes/judgevet/issues/374)
+* **api:** show how confidence definitions change policy outcomes ([#397](https://github.com/Alberto-Codes/judgevet/issues/397)) ([656692a](https://github.com/Alberto-Codes/judgevet/commit/656692a31b0318497a023bf98a8197fa7685a42a)), references [#376](https://github.com/Alberto-Codes/judgevet/issues/376)
+* record local Nemotron BF16 compatibility through vLLM ([#394](https://github.com/Alberto-Codes/judgevet/issues/394)) ([fe132d7](https://github.com/Alberto-Codes/judgevet/commit/fe132d7309b2ad62f07f61ed0916cb8136b25eec)), references [#375](https://github.com/Alberto-Codes/judgevet/issues/375)
+
 ## [0.23.1](https://github.com/Alberto-Codes/judgevet/compare/v0.23.0...v0.23.1) (2026-12-04)
 
 
