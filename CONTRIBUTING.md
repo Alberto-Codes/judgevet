@@ -6,10 +6,20 @@ vulnerabilities through the private route in [SECURITY.md](SECURITY.md#report-a-
 
 ## How changes land
 
-Ordinary contributions do not use pull requests. Discuss proposed work on an
-issue first. Authorized maintainers commit a finished deliverable directly to
-`main`, run the enabled hooks, push and verify CI for that exact commit.
-Opening an issue does not grant commit or publication access.
+Everyone, including the owner, uses a pull request to change `main`.
+Discuss the change on an issue first. Opening an issue does not grant
+commit or publication access.
+
+1. Start a topic branch from current `origin/main`. Run the local hooks
+   [described below](#set-up-once-keep-the-gates-enabled) and push the branch.
+2. Open a PR against `main` with a Conventional Commit title and the issue
+   reference. Review the diff and resolve all review threads.
+3. Check the reviewed head with `gh pr checks "$PR" --required --watch`.
+   Require success for `checks`, `lint`, `test`, `provider-artifacts`, `sbom`
+   and CodeQL's `analyze`. If the head changes, review the new revision.
+4. Squash-merge with `gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"`.
+   Use the reviewed commit ID for `HEAD_SHA`. Preserve issue footers and
+   attribution in the squash message. Verify CI on the resulting main commit.
 
 The commit-message gate checks an author allowlist in
 [pyproject.toml](pyproject.toml). Do not impersonate an allowed author, bypass
@@ -17,10 +27,8 @@ the gate or change the list merely to make your commit pass. Contributors
 without repository authorization can provide reproductions and proposed changes
 through the issue for maintainer review.
 
-The existing automated release-please workflow creates release pull requests.
-That exception prepares version and changelog changes under the
-[release procedure](docs/maintainers/cut-a-release.md). It does not create an
-ordinary pull-request workflow or authorize publication by itself.
+Release-please PRs run the same checks. Preserve their generated bodies and
+follow the additional [release procedure](docs/maintainers/cut-a-release.md).
 
 ## Set up once, keep the gates enabled
 

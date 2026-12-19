@@ -218,7 +218,8 @@ Never treat supervisor confidence or mechanical gates as independent acceptance.
 
 Workers return their assigned deliverable and stop.
 The supervisor continues authorized slices until the parent goal's stopping condition.
-The supervisor publishes each accepted deliverable directly to `main` through required hooks.
+The supervisor runs the hooks and pushes the accepted change to a topic branch.
+Follow [the merge procedure](https://github.com/Alberto-Codes/judgevet/blob/main/CONTRIBUTING.md#how-changes-land) for protected `main`.
 The commit carries factual trailers from reported identities.
 Passing tests do not authorize a live API call.
 

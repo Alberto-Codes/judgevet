@@ -15,11 +15,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# release-please re-pushes its branch on every main commit, so its PR events skip;
-# the release procedure dispatches the one full run at the frozen head (#340).
 jobs:
   checks:
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -66,7 +63,7 @@ jobs:
   # scope, a licence table read from installed metadata, and the audit as
   # JSON. publish.yml runs the same action for each release (#231).
   sbom:
-    if: ${{ github.event_name != 'push' && !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -82,7 +79,7 @@ jobs:
           if-no-files-found: error
 
   lint:
-    if: ${{ github.event_name != 'push' && !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -125,7 +122,6 @@ jobs:
         continue-on-error: true
 
   test:
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -150,7 +146,7 @@ jobs:
         continue-on-error: true
 
   provider-artifacts:
-    if: ${{ github.event_name != 'push' && !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
