@@ -61,6 +61,8 @@ from pathlib import Path
 
 import yaml
 
+from tests.unit.git_support import fixture_git_env
+
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / ".pre-commit-config.yaml"
 RUN_VAR = "JUDGEVET_TEST_PRE_COMMIT_RUN"
@@ -177,9 +179,11 @@ def _install_seed(seed: Path) -> None:
     """
     with tempfile.TemporaryDirectory(prefix="judgevet-seed-repo-") as scratch:
         shutil.copyfile(CONFIG, Path(scratch) / ".pre-commit-config.yaml")
+        env = fixture_git_env()
         repo = subprocess.Popen(
             ["/usr/bin/git", "init", "-q"],
             cwd=scratch,
+            env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -188,7 +192,7 @@ def _install_seed(seed: Path) -> None:
         install = subprocess.Popen(
             [sys.executable, "-m", "pre_commit", "install-hooks"],
             cwd=scratch,
-            env=os.environ | {"PRE_COMMIT_HOME": str(seed)},
+            env=env | {"PRE_COMMIT_HOME": str(seed)},
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,

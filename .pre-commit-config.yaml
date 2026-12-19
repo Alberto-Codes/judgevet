@@ -6,8 +6,8 @@
 # mirror carries its own pin, that pin drifts from the lockfile, and the two
 # gates disagree. automarket lost time to exactly that drift, twice.
 #
-# Work lands directly on `main` here — no pull requests — so these hooks are
-# the only gate between a change and the branch. Nothing runs after them.
+# Run local hooks before pushing a topic branch. Protected main also requires
+# CI and CodeQL on every pull request, including release-please branches.
 default_stages: [pre-commit]
 
 repos:

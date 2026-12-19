@@ -41,8 +41,9 @@ uv run --locked --extra mcp pre-commit install --install-hooks -t pre-commit -t 
 
 The first project command installs all three hooks and their environments.
 `uv run` first resolves the locked development environment, so no separate
-pre-commit installation is needed. Authorized maintainers land finished work
-directly on `main`; these hooks guard that path. Never bypass them.
+pre-commit installation is needed. Keep all three hooks enabled on your topic branch.
+Every change to `main` goes through a pull request, including owner changes.
+Follow [the merge procedure](https://github.com/Alberto-Codes/judgevet/blob/main/CONTRIBUTING.md#how-changes-land).
 The commit-message gate also checks the configured author allowlist. Successful
 setup does not grant permission to commit or publish as someone else.
 
