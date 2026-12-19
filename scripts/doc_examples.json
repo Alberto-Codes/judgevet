@@ -202,6 +202,13 @@
       "reason": "Complete MCP launcher module on the offline fake provider; execution defines serve without calling it, so no stdio server starts and no network is used."
     }
   ],
+  "docs/how-to/use-nemotron.md": [
+    {
+      "language": "bash",
+      "kind": "template",
+      "reason": "Requires an explicit vLLM server and its dedicated key. Run the installed clients only after opting in."
+    }
+  ],
   "docs/how-to/use-ollama.md": [
     {
       "language": "bash",

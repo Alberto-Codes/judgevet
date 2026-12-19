@@ -45,6 +45,7 @@ nav:
       - Library errors: how-to/handle-errors.md
       - Connect MCP: how-to/connect-mcp.md
       - Self-hosted provider: how-to/use-a-self-hosted-provider.md
+      - Nemotron Decision: how-to/use-nemotron.md
       - Ollama local server: how-to/use-ollama.md
       - Agent harness: how-to/use-in-an-agent-harness.md
       - Troubleshooting: how-to/troubleshoot.md
