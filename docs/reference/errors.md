@@ -150,6 +150,14 @@ The status code still selects the exception type. No call here has observed
 this body. See `_read_error_detail` in `src/judgevet/adapters/outbound/response_translation.py`.
 Source: https://docs.ollama.com/api/systemone.
 
+For [known vLLM HTTP 400 refusals](https://github.com/Alberto-Codes/judgevet/issues/393),
+the adapter appends a fixed hint to `JevRequestError`. The hint covers missing
+questions, unsupported question types, invalid Choice criteria, too many
+options or an overlong prompt. It never copies text from the nested `error`
+object. Unknown nested errors keep the status line alone. A prompt length
+hint leaves the exception type and retry behavior unchanged.
+A non-null `detail` still takes precedence.
+
 ## Local policy errors
 
 Import these from `judgevet.policy`, not the package root:

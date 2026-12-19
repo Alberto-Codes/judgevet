@@ -12,6 +12,10 @@ The API error `detail` field is polymorphic:
   "max_tokens_exceeded", returned as JevMaxTokensExceededError
 - Absent, malformed or unrecognised: falls back to the status line alone.
 
+When `detail` is absent or null, the adapter can append an Ollama string
+or a fixed hint for a known vLLM refusal. See https://docs.ollama.com/api/systemone
+and https://github.com/Alberto-Codes/judgevet/issues/393.
+
 The `input` key in validation errors contains the caller's request payload
 and is deliberately excluded from error messages to avoid leaking user data.
 
@@ -43,6 +47,7 @@ See Also:
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
 from http import HTTPStatus
 from typing import Any
@@ -108,15 +113,69 @@ def _extract_error_detail(detail: Any) -> str:
     return ""
 
 
-def _read_error_detail(content: bytes, message: str) -> tuple[str, str]:
+_QUESTION = r"question '[^'\r\n]{1,256}': "
+_REFUSAL_HINTS = (
+    ("questions: needs at least one question", "Supply at least one question"),
+    (
+        _QUESTION + "choice criteria must map option names to a description or null",
+        "Check the Choice criteria",
+    ),
+    (
+        r"unknown question type '[^'\r\n]{1,256}'; supported: \['choice', 'noul', 'score'\]",
+        "Use a supported question type",
+    ),
+    (
+        _QUESTION + "at most 256 options for this model",
+        "Reduce the number of options",
+    ),
+    (
+        _QUESTION
+        + r"[0-9]{1,10} prompt tokens exceed max_model_len - 1=[0-9]{1,10}; "
+        + "a prompt is read in one step and is not truncated",
+        "Shorten the prompt",
+    ),
+)
+
+
+def _vllm_hint(error: object) -> str:
+    """Match observed vLLM refusals without copying request values.
+
+    Source: https://github.com/Alberto-Codes/judgevet/issues/393.
+
+    Args:
+        error: The nested error from an HTTP 400 body.
+
+    Returns:
+        A fixed hint for a known message or an empty string.
+    """
+    if (
+        not isinstance(error, dict)
+        or error.keys() != {"message", "type", "code", "param"}
+        or error["type"] != "BadRequestError"
+        or error["param"] is not None
+        or type(error["code"]) is not int
+        or error["code"] != HTTPStatus.BAD_REQUEST
+        or not isinstance(error["message"], str)
+    ):
+        return ""
+    for pattern, hint in _REFUSAL_HINTS:
+        if re.fullmatch(pattern, error["message"]):
+            return hint
+    return ""
+
+
+def _read_error_detail(
+    status_code: int, content: bytes, message: str
+) -> tuple[str, str]:
     """Read the error message and the wire error type from an error body.
 
-    Jev's `detail` takes precedence over Ollama's `error` field. When
-    `detail` is missing or null, append `error` only if it is a non-empty
-    string. Ollama's `/v1/systemone` returns `{"error": "<string>"}`.
+    Jev's `detail` takes precedence. If absent or null, use Ollama's
+    nonempty `error` string or a local hint for a known vLLM refusal.
+    Ollama's `/v1/systemone` returns `{"error": "<string>"}`.
     Source: https://docs.ollama.com/api/systemone.
 
     Args:
+        status_code: The HTTP status code of the response.
         content: The raw error response body.
         message: The status line the message starts with.
 
@@ -130,15 +189,20 @@ def _read_error_detail(content: bytes, message: str) -> tuple[str, str]:
         body = json.loads(content)
     except ValueError:
         return error_message, error_type  # Body is not JSON
-    detail = body.get("detail") if isinstance(body, dict) else None
+    if not isinstance(body, dict):
+        return error_message, error_type
+    detail = body.get("detail")
+    error = body.get("error")
     if detail is not None:
         extracted = _extract_error_detail(detail)
-        if extracted:
-            error_message = f"{message}; {extracted}"
-    elif (
-        isinstance(body, dict) and isinstance(body.get("error"), str) and body["error"]
-    ):
-        error_message = f"{message}; {body['error']}"
+    elif isinstance(error, str):
+        extracted = error
+    elif status_code == HTTPStatus.BAD_REQUEST:
+        extracted = _vllm_hint(error)
+    else:
+        extracted = ""
+    if extracted:
+        error_message = f"{message}; {extracted}"
     if isinstance(detail, dict) and isinstance(detail.get("error_type"), str):
         error_type = detail["error_type"]
     return error_message, error_type
@@ -179,6 +243,8 @@ def translate_status(status_code: int, content: bytes, message: str) -> JevError
     A 4xx body whose `detail.error_type` is `max_tokens_exceeded` becomes
     JevMaxTokensExceededError. One live call returned that marker with 400.
     Source: https://github.com/Alberto-Codes/judgevet/issues/39#issuecomment-5825759575.
+    A vLLM prompt length hint leaves the exception type unchanged.
+    Source: https://github.com/Alberto-Codes/judgevet/issues/393.
 
     Args:
         status_code: The HTTP status code of the response.
@@ -192,7 +258,7 @@ def translate_status(status_code: int, content: bytes, message: str) -> JevError
     HTTP status classes follow RFC 9110.
     Source: https://www.rfc-editor.org/rfc/rfc9110.html#section-15.
     """
-    error_message, error_type = _read_error_detail(content, message)
+    error_message, error_type = _read_error_detail(status_code, content, message)
 
     if status_code == JevError.HTTP_STATUS_429_TOO_MANY_REQUESTS:
         return JevRateLimitError(error_message, status_code)
