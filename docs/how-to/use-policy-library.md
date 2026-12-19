@@ -80,6 +80,30 @@ Names must be nonempty and unique. A policy may select a subset of questions.
 These are local acceptance predicates over the [typed API fields](../reference/api.md).
 They do not add fields to the vendor request.
 
+## Replay confidence
+
+Download [replay_confidence.py](https://github.com/Alberto-Codes/judgevet/blob/main/examples/replay_confidence.py).
+Run `python replay_confidence.py` with the base package installed.
+The example runs offline. Each pair keeps label A and both probabilities fixed.
+The rule checks the answer's reported confidence. Equality passes.
+
+- **Synthetic Nemotron example.** With probabilities 0.90 and 0.10,
+  [vLLM](https://github.com/vllm-project/vllm/blob/ca0459e04287ce3ee8be3c4332249aca53c7f140/docs/models/structured_decisions_models.md#nemotronfordecision)
+  uses the winning probability, 0.90.
+  [NVIDIA's decoder](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16/blob/cb83b363e8cbef0b2345a5f656eee0c5fc820146/decision_utils.py#L405-L410)
+  uses [Transformers 5.23.0](https://github.com/huggingface/transformers/blob/v5.23.0/src/transformers/decision/template_utils.py#L183-L203).
+  For two choices, its confidence is `(0.90 - 0.50) / (1 - 0.50) = 0.80`.
+  At a floor of 0.85, vLLM passes and Transformers fails.
+- **Historical Jev example.** [One Jev response](https://github.com/Alberto-Codes/judgevet/issues/187)
+  reported 0.89 confidence with probabilities 0.95 and 0.05.
+  The example capitalizes the labels. The Jev formula remains unknown.
+  [typevet 0.11.1](https://github.com/Alberto-Codes/typevet/blob/v0.11.1/src/typevet/adapters/outbound/judgment_scoring.py#L138-L158)
+  uses the selected probability, 0.95, for this calculation.
+  At a floor of 0.90, Jev fails and typevet passes.
+
+Check your confidence floors against labeled cases before you switch providers.
+This replay measures only how the rule treats each answer.
+
 ## Decode the same grammar as the CLI
 
 File reading belongs to the caller. `parse_policy` takes text, checks duplicate
