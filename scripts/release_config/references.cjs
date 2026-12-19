@@ -30,7 +30,9 @@ for (const fixture of cases) {
     const notes = await renderer.buildNotes(commits, options);
     const original = await new DefaultChangelogNotes().buildNotes(
       parseConventionalCommits([fixture]), options);
-    assert.equal(notes, original.replaceAll(', closes [', ', references ['));
+    // The upstream label changed from "closes" to "refs" in release-please.
+    const expected = original.replace(/, (?:closes|refs) \[#/g, ', references [#');
+    assert.equal(notes, expected);
     assert.match(notes, /, references \[/);
     assert.doesNotMatch(notes, /, closes \[/);
     for (const issue of fixture.issues) {
