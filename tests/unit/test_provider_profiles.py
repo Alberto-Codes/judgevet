@@ -9,6 +9,7 @@ import pytest
 
 from judgevet.domain.provider_errors import ProviderRequestError
 from judgevet.domain.provider_profiles import (
+    NEMOTRON_PROFILE,
     OLLAMA_PROFILE,
     ProviderProfile,
     check_profile,
@@ -208,3 +209,26 @@ def test_noul_and_unknown_questions_are_not_checked() -> None:
         "other": "not a mapping",
     }
     assert check_profile(questions, OLLAMA_PROFILE) is None
+
+
+@pytest.mark.unit
+def test_question_count_is_opt_in() -> None:
+    """The limit counts typed and raw questions together and depends on the profile."""
+    questions = {f"q{i}": Noul() for i in range(512)}
+    check_profile(questions, NEMOTRON_PROFILE)
+    oversized = questions | {"extra": {"type": "noul"}}
+    with pytest.raises(ProviderRequestError, match="at most 512 questions"):
+        check_profile(oversized, NEMOTRON_PROFILE)
+    check_profile(oversized, OLLAMA_PROFILE)
+    check_profile(oversized, None)
+    single = dataclasses.replace(OLLAMA_PROFILE, max_questions=1)
+    with pytest.raises(ProviderRequestError, match="at most 1 question per request"):
+        check_profile({"a": Noul(), "b": Noul()}, single)
+
+
+@pytest.mark.unit
+def test_nemotron_count_ranges() -> None:
+    """Keep the Nemotron option and level limits separate from Ollama."""
+    assert NEMOTRON_PROFILE.choice_options == (1, 256)
+    assert NEMOTRON_PROFILE.score_levels == (2, 256)
+    assert not NEMOTRON_PROFILE.text_criteria_only

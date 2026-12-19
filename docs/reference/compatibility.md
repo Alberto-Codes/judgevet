@@ -100,9 +100,20 @@ These are module exports;
 they add no root imports. The error classes retain identity with the classes
 `judgevet.domain.provider_errors` exports. `ProviderError` is defined in
 `judgevet.domain.errors`, and `judgevet.domain.provider_errors` re-exports it.
-`judgevet.domain.provider_profiles` exports `ProviderProfile`, `OLLAMA_PROFILE`
-and `check_profile` with no root or `judgevet.domain` import, and the hosted
-adapters and fakes take an opt-in `profile` keyword.
+`judgevet.domain.provider_profiles` exports `ProviderProfile`, `OLLAMA_PROFILE`,
+`NEMOTRON_PROFILE` and `check_profile`. Import them from that module.
+The hosted adapters and fakes take an opt-in `profile` keyword.
+Existing profiles have no question count limit unless you set `max_questions`.
+
+For [Nemotron 3.5 Decision 8B BF16](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16/tree/cb83b363e8cbef0b2345a5f656eee0c5fc820146)
+on [vLLM 28813522](https://github.com/vllm-project/vllm/commit/28813522cd95f1b49abcffa2d9a47616b507893e),
+pass `profile=NEMOTRON_PROFILE` to the adapter or fake.
+The [measured limits](https://github.com/Alberto-Codes/judgevet/issues/255#issuecomment-7861309207)
+are 512 named questions per request, 1 to 256 options per Choice and
+2 to 256 levels per Score. A count outside these limits raises
+`ProviderRequestError` before the call. The server still checks the rendered
+prompt length against its configured context limit.
+The profile does not select a model or validate instruction shapes.
 
 `ProviderError` derives from `JudgevetError`. `JevError` derives from
 `ProviderError`, so the hierarchy is

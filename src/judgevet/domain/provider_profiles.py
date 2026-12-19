@@ -3,10 +3,13 @@
 A provider profile records the question limits a server documents. The Jev
 API has no 26-option maximum, so a profile is opt-in. A caller passes one to
 the hosted adapter or the fakes. `check_profile` refuses a breach before any
-request. The refusal names the question key and the profile, never the
-criteria text or the option labels.
+request. The refusal names the profile and the broken rule. A criteria
+breach also names the question key. It omits criteria text and option labels.
 
 Attributes:
+    NEMOTRON_PROFILE (ProviderProfile): Count limits for Nemotron 3.5
+        Decision 8B BF16 on vLLM. See the measured boundaries at
+        https://github.com/Alberto-Codes/judgevet/issues/255#issuecomment-7861309207.
     OLLAMA_PROFILE (ProviderProfile): Ollama's `POST /v1/systemone` limits,
         per https://docs.ollama.com/api/systemone, verified on v0.35.1.
 
@@ -40,7 +43,7 @@ from typing import Any
 from judgevet.domain.provider_errors import ProviderRequestError
 from judgevet.domain.questions import Choice, Score
 
-__all__ = ["OLLAMA_PROFILE", "ProviderProfile", "check_profile"]
+__all__ = ["NEMOTRON_PROFILE", "OLLAMA_PROFILE", "ProviderProfile", "check_profile"]
 
 
 @dataclass(frozen=True)
@@ -58,6 +61,8 @@ class ProviderProfile:
             passes.
         source_url (str): The page that documents the limits.
         verified_version (str): The server version a call verified.
+        max_questions (int | None): Inclusive limit on named questions in
+            one request. None leaves the count unchecked.
 
     Examples:
         ```python
@@ -72,6 +77,19 @@ class ProviderProfile:
     text_criteria_only: bool
     source_url: str
     verified_version: str
+    max_questions: int | None = None
+
+
+NEMOTRON_PROFILE = ProviderProfile(
+    name="nemotron-3.5-decision-8b-bf16",
+    choice_options=(1, 256),
+    score_levels=(2, 256),
+    text_criteria_only=False,
+    source_url="https://github.com/Alberto-Codes/judgevet/issues/255#issuecomment-7861309207",
+    verified_version="vllm@28813522cd95f1b49abcffa2d9a47616b507893e",
+    max_questions=512,
+)
+"""Counts for checkpoint cb83b363. The server still checks text and token limits."""
 
 
 OLLAMA_PROFILE = ProviderProfile(
@@ -136,24 +154,29 @@ def _breach(kind: str, descriptions: list[Any], profile: ProviderProfile) -> str
 def check_profile(
     questions: Mapping[str, Any], profile: ProviderProfile | None
 ) -> None:
-    """Refuse a Choice or Score question that breaks the profile's limits.
+    """Refuse a request that breaks the profile's limits.
 
-    Typed and raw questions are checked. Noul questions, instructions and raw
-    questions without countable criteria go unchecked. A None profile checks
-    nothing.
+    Every named question counts toward the request limit. Only Choice and
+    Score questions with countable criteria have per-question checks.
+    Instructions go unchecked. A None profile checks nothing.
 
     Args:
         questions: Question names mapped to typed or raw questions.
         profile: The server profile, or None for no check.
 
     Raises:
-        ProviderRequestError: If a Choice option count or a Score level count
-            is outside the profile's range, or a description is not text
-            under a text-only profile. The message names the question key,
-            truncated to 80 characters, and the profile name only.
+        ProviderRequestError: If the request exceeds the question limit. Also raised if
+            a Choice or Score count falls outside its
+            range, or a text-only profile receives a non-text description.
     """
     if profile is None:
         return
+    if profile.max_questions is not None and len(questions) > profile.max_questions:
+        noun = "question" if profile.max_questions == 1 else "questions"
+        raise ProviderRequestError(
+            f"The {profile.name!r} provider profile allows at most "
+            f"{profile.max_questions} {noun} per request"
+        )
     for name, question in questions.items():
         found = _descriptions(question)
         if found is None:
