@@ -25,6 +25,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit.git_support import fixture_git_env
+
 pytestmark = pytest.mark.unit
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -119,7 +121,7 @@ def _git(worktree: Path, *args: str) -> tuple[int, str]:
     Returns:
         The exit code and the stripped stdout.
     """
-    env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null"}
+    env = {**fixture_git_env(), "GIT_CONFIG_GLOBAL": "/dev/null"}
     code, out, _ = asyncio.run(_exec([_which("git"), "-C", str(worktree), *args], env))
     return code, out.strip()
 
@@ -204,14 +206,13 @@ def _run(
     brief = worktree.parent / "brief.md"
     brief.write_text(BRIEF + "\n")
     env = {
-        **os.environ,
+        **fixture_git_env(),
         "PATH": f"{shim_dir}{os.pathsep}{os.environ.get('PATH', '')}",
         "SHIM_LOG": str(log),
         "SHIM_ACTION": action,
         "SHIM_WORKTREE": str(worktree),
         "GIT_CONFIG_GLOBAL": "/dev/null",
     }
-    env.pop("GIT_CONFIG_COUNT", None)
     env.update(extra_env or {})
     argv = [_which("bash"), str(SCRIPT), args[0], str(worktree), str(brief), *args[1:]]
     return asyncio.run(_exec(argv, env))
@@ -328,3 +329,22 @@ def test_repository_config_is_untouched(
     probe_code, probe_out = _git(worktree, "config", "--local", "core.hooksPath")
     assert probe_code == 1
     assert probe_out == ""
+
+
+def test_fixture_git_ignores_parent_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Keep the hook's repository and index out of the temporary checkout."""
+    parent_dir = tmp_path / "parent.git"
+    parent_index = tmp_path / "parent.index"
+    monkeypatch.setenv("GIT_DIR", str(parent_dir))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(parent_index))
+    monkeypatch.setenv("GIT_WORK_TREE", str(tmp_path))
+    child = tmp_path / "child"
+    child.mkdir()
+    _git_ok(child, "init", "-q")
+    assert not parent_dir.exists()
+    (child / "probe").write_text("fixture")
+    _git_ok(child, "add", "probe")
+    assert (child / ".git" / "index").is_file()
+    assert not parent_index.exists()

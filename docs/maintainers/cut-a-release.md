@@ -55,9 +55,9 @@ call changes a service claim.
 Standing authorization permits merging and publishing a release that meets
 these criteria without another approval:
 
-- The main CI run at the base commit is green. The dispatched CI run at the
-  frozen release head is green. CI skips release-please branch heads on
-  pull_request events. Required local gates pass.
+- Main CI passes at the base commit. All five CI jobs and CodeQL pass on the
+  release PR. The separate CI dispatch passes at the frozen release head.
+  Required local gates pass.
 - The changelog describes the release and its user-visible changes.
 - The gate run reports measured tests and coverage. The
   [verification ledger](../reference/verification-ledger.md) separates verified
@@ -78,16 +78,15 @@ or checked-in configuration. Do not enable shell tracing.
 
 ## Practised release path
 
-Releases 0.10.2 through 0.16.0 followed this path without a TestPyPI round
-and before CI skipped release heads. The dispatch step is new with #340.
-Their GitHub Releases record each one. The steps are:
+Releases 0.10.2 through 0.16.0 followed this path without a TestPyPI round.
+The current procedure also verifies the exact release head before merging.
 
 1. [Freeze the candidate](#freeze-the-candidate): read the release PR head,
    versions, changelog and main CI. Dispatch CI on the release branch and
    wait for it.
-2. [Merge the release PR](#merge-the-accepted-candidate) with
+2. [Squash-merge the release PR](#merge-the-accepted-candidate) with
    `--match-head-commit` set to the frozen head.
-3. Verify that the tag points at the merge commit.
+3. Verify that the tag points at the squash commit.
 4. Publish the draft release with reviewed notes. This triggers `publish.yml`.
 5. [Verify the PyPI digests and the attestations](#verify-digests-attestations-and-registry).
 6. [Log in to the registry](#verify-digests-attestations-and-registry) with `mcp-publisher login github -token "$(gh auth token)"`.
@@ -136,13 +135,11 @@ root entry, and the root `judgevet` package version in `uv.lock`. All must equal
 main CI run and require completed success. Fetching does not replace local
 files or discard unrelated work.
 
-`pull_request` events on the release branch start CI, but every job skips. The
-dispatched run is the one full run at the frozen head, and it runs all five
-jobs. A main push runs only `checks` and `test`. A later main push moves the
-release head, and the merge step detects that. Dispatch again if `HEAD_SHA`
-changed. Do not rely on `gh pr checks` to show the dispatched run. The
-`--commit` lookup is the record. If the run list comes back empty, run it
-again, because a dispatched run can take a few seconds to appear.
+Every PR to main runs all five CI jobs and CodeQL, including release PRs.
+The PR checks test the proposed merge. The separate dispatch tests the frozen
+head itself. Check its run ID and commit as shown above. A main push runs
+only `checks` and `test` in CI. If the base or head changes, freeze the new
+candidate and repeat verification.
 
 Keep the generated release PR body intact. release-please parses its version
 heading and body structure after merge. Put acceptance evidence in issue or PR
@@ -251,10 +248,10 @@ blindly retry a reserved version, overwrite index files, or disable upload
 hash checks.
 
 ```bash
+gh pr checks "$PR" --required --watch
 test "$(gh pr view "$PR" --json headRefOid --jq .headRefOid)" = "$HEAD_SHA"
 test "$(gh pr view "$PR" --json baseRefOid --jq .baseRefOid)" = "$BASE_SHA"
-gh pr checks "$PR"
-gh pr merge "$PR" --merge --match-head-commit "$HEAD_SHA"
+gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"
 RELEASE_SHA=$(gh pr view "$PR" --json mergeCommit --jq .mergeCommit.oid)
 git fetch origin main
 git diff --exit-code "$HEAD_SHA" "$RELEASE_SHA" --

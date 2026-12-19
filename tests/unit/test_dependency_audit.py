@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tests.unit.git_support import fixture_git_env
 from tests.unit.pre_commit_home_support import pre_commit_home_env
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,7 +19,7 @@ def audit_command() -> str:
     """Read the owned workflow contract and reject optional audit execution."""
     workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
     job = workflow["jobs"]["checks"]
-    assert job["if"] == "${{ !startsWith(github.head_ref, 'release-please--') }}"
+    assert "if" not in job
     assert not job.get("continue-on-error", False)
     steps = job["steps"]
     setup = next(
@@ -43,7 +44,7 @@ def fake_uv(tmp_path: Path, status: int) -> tuple[dict[str, str], Path]:
     executable.chmod(0o755)
     record = tmp_path / "arguments.json"
     environment = dict(
-        os.environ,
+        fixture_git_env(),
         PATH=str(tmp_path) + os.pathsep + os.environ["PATH"],
         AUDIT_RECORD=str(record),
         AUDIT_STATUS=str(status),
@@ -72,6 +73,7 @@ def test_pre_push_audit_propagates_status(tmp_path: Path, status: int) -> None:
     subprocess.run(
         ["/usr/bin/git", "init", "-q"],
         cwd=tmp_path,
+        env=fixture_git_env(),
         check=True,
         capture_output=True,
         timeout=10,

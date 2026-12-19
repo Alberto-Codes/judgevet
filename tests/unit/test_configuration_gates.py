@@ -26,6 +26,7 @@ import pytest
 import yaml
 
 from scripts.smoke_release import SESSION_CACHE_VAR, uv_cache_env
+from tests.unit.git_support import fixture_git_env
 from tests.unit.pre_commit_home_support import pre_commit_home_env
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,10 +99,7 @@ def hook_child_env() -> dict[str, str]:
         test-owned ``PRE_COMMIT_HOME`` merged in. ``GIT_*`` variables are
         dropped, so the child's ``git`` acts on its own fixture repository.
     """
-    inherited = {
-        key: value for key, value in os.environ.items() if not key.startswith("GIT_")
-    }
-    return inherited | uv_cache_env() | pre_commit_home_env()
+    return fixture_git_env() | uv_cache_env() | pre_commit_home_env()
 
 
 UV_CACHE_KEYS = ("UV_CACHE_DIR", "UV_NO_CACHE")
@@ -218,35 +216,40 @@ def test_configuration_hook_executes(
     assert (tmp_path / "uv.lock").read_bytes() == lock
 
 
-SKIP_RELEASE_HEADS = "${{ !startsWith(github.head_ref, 'release-please--') }}"
-SKIP_RELEASE_HEADS_AND_PUSH = (
-    "${{ github.event_name != 'push' && "
-    "!startsWith(github.head_ref, 'release-please--') }}"
-)
+NON_PUSH = "${{ github.event_name != 'push' }}"
 
 
-def test_ci_jobs_skip_release_please_heads() -> None:
-    """Pin each CI job's release-head and push conditions and the dispatch trigger."""
+def test_ci_runs_all_required_jobs_on_every_main_pr() -> None:
+    """Run the full gate on every PR, including release and docs changes."""
     workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
-    triggers = workflow["on"] if "on" in workflow else workflow[True]
+    triggers = workflow["on"]
+    assert triggers["pull_request"] == {"branches": ["main"]}
+    assert triggers["push"] == {"branches": ["main"]}
     assert "workflow_dispatch" in triggers
-    conditions = {name: job["if"] for name, job in workflow["jobs"].items()}
-    assert conditions == {
-        "checks": SKIP_RELEASE_HEADS,
-        "sbom": SKIP_RELEASE_HEADS_AND_PUSH,
-        "lint": SKIP_RELEASE_HEADS_AND_PUSH,
-        "test": SKIP_RELEASE_HEADS,
-        "provider-artifacts": SKIP_RELEASE_HEADS_AND_PUSH,
+    jobs = workflow["jobs"]
+    assert {name: job.get("if") for name, job in jobs.items()} == {
+        "checks": None,
+        "sbom": NON_PUSH,
+        "lint": NON_PUSH,
+        "test": None,
+        "provider-artifacts": NON_PUSH,
     }
+    for name, job in jobs.items():
+        assert job.get("name", name) == name
+        assert not job.get("continue-on-error", False)
 
 
-def test_codeql_scans_pull_request_paths_only() -> None:
-    """Limit CodeQL pull request scans by path and skip release-please heads."""
+def test_codeql_analyzes_every_main_pr() -> None:
+    """Ensure the required analyze check reports on every PR to main."""
     workflow = yaml.safe_load((ROOT / ".github/workflows/codeql.yml").read_text())
-    triggers = workflow["on"] if "on" in workflow else workflow[True]
-    assert triggers["pull_request"]["paths"] == ["src/**", ".github/**"]
-    assert "paths" not in triggers["push"]
-    assert workflow["jobs"]["analyze"]["if"] == SKIP_RELEASE_HEADS
+    triggers = workflow["on"]
+    assert triggers["pull_request"] == {"branches": ["main"]}
+    assert triggers["push"] == {"branches": ["main"]}
+    assert triggers["schedule"]
+    analyze = workflow["jobs"]["analyze"]
+    assert "if" not in analyze
+    assert analyze.get("name", "analyze") == "analyze"
+    assert not analyze.get("continue-on-error", False)
 
 
 def test_docs_build_reads_the_ci_coverage_artifact() -> None:
@@ -290,7 +293,7 @@ def test_ci_uses_shared_configuration_hooks() -> None:
     """Keep the CI checks required and sourced from the same hook configuration."""
     workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
     job = workflow["jobs"]["lint"]
-    assert job["if"] == SKIP_RELEASE_HEADS_AND_PUSH
+    assert job["if"] == NON_PUSH
     assert not job.get("continue-on-error", False)
     steps = job["steps"]
     commands = [step["run"] for step in steps if "run" in step]

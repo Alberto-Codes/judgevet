@@ -147,7 +147,7 @@ testable without a network.
 ```bash
 uv sync                    # library and CLI
 uv sync --extra mcp        # adds the MCP runtime
-uv run pre-commit install
+uv run pre-commit install --install-hooks -t pre-commit -t pre-push -t commit-msg
 uv run judgevet --help
 ```
 
@@ -273,12 +273,10 @@ messages.
 Conventional Commits 1.0.0. The type comes from the closed vocabulary
 (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`).
 
-**A commit that finishes an issue closes it from the footer.** Write
-`Closes #N` — spec rule 8's `<space>#` separator — and GitHub closes the issue
-on push and leaves a permanent link from the issue to the commit. Do not close
-issues by hand with `gh issue close`: a hand-written "landed in <sha>" comment
-is prose that goes stale the moment history is rewritten, and it did. Use
-`Refs #N` for an issue the commit touches but does not finish.
+Use `Closes #N` in the commit footer and PR body for a finished issue.
+Preserve the footer and attribution in the squash commit. GitHub closes the
+issue when the change reaches `main`. Do not close it by hand.
+Use `Refs #N` for partial work.
 
 Footers follow the git trailer convention the spec is built on: the token
 takes `-` in place of whitespace (`Generated-By`, `Co-Authored-By`), and a
@@ -340,12 +338,17 @@ change and a specification. Every gate here examines files that were
 *changed*; nothing notices a file that was *reverted*, because a revert leaves
 no diff and a clean-looking tree. See #82.
 
-Default branch is `main`. The repo is public. **No pull requests** — commit a
-finished piece of work directly to `main` and push. The pre-commit and pre-push
-hooks are the only gate between a change and the branch, so
-`uv run pre-commit install --install-hooks -t pre-commit -t pre-push -t commit-msg`
-is the
-first thing a clone does. Never pass `--no-verify`.
+## Protected main
+
+Every change to `main` requires a pull request, including owner and release
+changes. Start a topic branch from current `origin/main`. Install all three
+hooks as shown in [contributor setup](docs/maintainers/contributor-setup.md).
+Never pass `--no-verify`.
+
+Push the topic branch and follow [the merge procedure](https://github.com/Alberto-Codes/judgevet/blob/main/CONTRIBUTING.md#how-changes-land).
+Resolve review threads and require successful CI and CodeQL for the reviewed
+head. Squash-merge that head and verify the resulting commit on `main`.
+For release PRs, follow [the release procedure](docs/maintainers/cut-a-release.md).
 
 Do not describe work as complete while any gate is red. If a requirement was
 not met, name it.
