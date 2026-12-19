@@ -14,7 +14,7 @@ to score options from token probabilities.
 
 ## Select the server
 
-Start the [typevet serving recipe](https://github.com/Alberto-Codes/typevet/issues/472)
+Start the [typevet serving recipe](https://github.com/Alberto-Codes/typevet/issues/472#issuecomment-7861493078)
 on an idle GPU. Use the unpacked layout `state_sees_own_question` and
 a 2,048-token limit. The [original 4090 run](https://github.com/Alberto-Codes/judgevet/issues/375#issuecomment-7860067762)
 shows how packing changed the Score distribution.
@@ -23,6 +23,13 @@ Set `JUDGEVET_NEMOTRON_KEY` in a separate Bash shell through your secret manager
 Use the dedicated server key. Keep tracing off. Use a loopback address,
 an SSH tunnel to loopback or a trusted HTTPS host. Supply the server root
 without `/v1`. Use the alias that the server advertises at `/v1/models`.
+
+## Check limits before a Python call
+
+Pass `profile=NEMOTRON_PROFILE` to either HTTP adapter to check question counts.
+Import the profile from `judgevet.domain.provider_profiles`.
+The [profile limits](../reference/compatibility.md) apply to the tested checkpoint and server.
+The profile leaves the model and the [confidence rule](use-policy-library.md#replay-confidence) unchanged.
 
 ## Run the installed clients
 
