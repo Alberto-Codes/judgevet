@@ -27,6 +27,9 @@ Source: https://github.com/Alberto-Codes/judgevet/issues/292.
 
 ## Choose a backend
 
+For a native System One endpoint, [check Nemotron through vLLM](use-nemotron.md).
+The HTTP adapters send the questions directly to that server.
+
 typevet on Gemma 4 is the worked example. typevet documents two backends.
 This page links them and does not repeat them.
 

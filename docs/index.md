@@ -23,6 +23,7 @@ Status: **draft**. Choose a path by what you need to do.
 - [Connect VS Code, Cursor, Claude Code, Desktop or Codex](how-to/connect-mcp.md).
 - [Use judgevet through Pi's CLI access](how-to/connect-mcp.md#pi-cli-access).
 - [Use a self-hosted judgment provider](how-to/use-a-self-hosted-provider.md).
+- [Check Nemotron Decision through vLLM](how-to/use-nemotron.md).
 - [Use Ollama as a local server](how-to/use-ollama.md).
 - [Use judgevet in an agent harness](how-to/use-in-an-agent-harness.md).
 - [Diagnose installation, input and connection failures](how-to/troubleshoot.md).
